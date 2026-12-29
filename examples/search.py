@@ -156,11 +156,52 @@ print(f"  Prefixes: {description.prefixes}")
 print(f"  Schema fields: {list(description.schema.keys())}")
 
 # =============================================================================
-# Example 2: JSON Index with Nested Schema
+# Example 2: Advanced Queries
 # =============================================================================
 
 print("\n" + "=" * 60)
-print("Example 2: JSON Index - Blog Posts with Nested Data")
+print("Example 2: Advanced Query Features")
+print("=" * 60)
+
+# Fuzzy search (typo tolerance)
+print("\n1. Fuzzy search for 'laptopp' (with typo):")
+results = products_index.query(filter={"name": {"$fuzzy": "laptopp"}})
+print(f"  Found {len(results)} results despite typo")
+for result in results:
+    print(f"    - {result.data['name']}")
+
+# Smart search (intelligent matching)
+print("\n2. Smart search for 'lapto' (partial term):")
+results = products_index.query(filter={"name": {"$smart": "lapto"}})
+print(f"  Found {len(results)} results with smart matching")
+for result in results:
+    print(f"    - {result.data['name']}")
+
+# Phrase search
+print("\n3. Phrase search for 'Wireless Mouse':")
+results = products_index.query(filter={"name": {"$phrase": "Wireless Mouse"}})
+for result in results:
+    print(f"  Found: {result.data['name']}")
+
+# Range query
+print("\n4. Products priced between $10 and $100:")
+results = products_index.query(
+    filter={"price": {"$gte": 10, "$lte": 100}},
+    order_by={"price": "ASC"},
+)
+for result in results:
+    data = result.data
+    print(f"  {data['name']}: ${data['price']}")
+
+# Databases on the free plan can hold one index at a time, so drop it before creating the next one
+products_index.drop()
+
+# =============================================================================
+# Example 3: JSON Index with Nested Schema
+# =============================================================================
+
+print("\n" + "=" * 60)
+print("Example 3: JSON Index - Blog Posts with Nested Data")
 print("=" * 60)
 
 # Create index with nested schema
@@ -235,12 +276,14 @@ for result in results:
     data = result.data
     print(f"  Email: {data['author']['email']}, Views: {data['stats']['views']}")
 
+posts_index.drop()
+
 # =============================================================================
-# Example 3: Hash Index
+# Example 4: Hash Index
 # =============================================================================
 
 print("\n" + "=" * 60)
-print("Example 3: Hash Index - User Scores")
+print("Example 4: Hash Index - User Scores")
 print("=" * 60)
 
 # Create hash index
@@ -277,43 +320,7 @@ for result in results:
     data = result.data
     print(f"  {data['username']}: {data['score']} points")
 
-# =============================================================================
-# Example 4: Advanced Queries
-# =============================================================================
-
-print("\n" + "=" * 60)
-print("Example 4: Advanced Query Features")
-print("=" * 60)
-
-# Fuzzy search (typo tolerance)
-print("\n1. Fuzzy search for 'laptopp' (with typo):")
-results = products_index.query(filter={"name": {"$fuzzy": "laptopp"}})
-print(f"  Found {len(results)} results despite typo")
-for result in results:
-    print(f"    - {result.data['name']}")
-
-# Smart search (intelligent matching)
-print("\n2. Smart search for 'lapto' (partial term):")
-results = products_index.query(filter={"name": {"$smart": "lapto"}})
-print(f"  Found {len(results)} results with smart matching")
-for result in results:
-    print(f"    - {result.data['name']}")
-
-# Phrase search
-print("\n3. Phrase search for 'Wireless Mouse':")
-results = products_index.query(filter={"name": {"$phrase": "Wireless Mouse"}})
-for result in results:
-    print(f"  Found: {result.data['name']}")
-
-# Range query
-print("\n4. Products priced between $10 and $100:")
-results = products_index.query(
-    filter={"price": {"$gte": 10, "$lte": 100}},
-    order_by={"price": "ASC"},
-)
-for result in results:
-    data = result.data
-    print(f"  {data['name']}: ${data['price']}")
+scores_index.drop()
 
 # =============================================================================
 # Cleanup
@@ -323,11 +330,6 @@ print("\n" + "=" * 60)
 print("Cleanup")
 print("=" * 60)
 
-# Drop indexes
-products_index.drop()
-posts_index.drop()
-scores_index.drop()
-
 # Delete data
 for i in range(len(products)):
     redis.delete(f"product:{i}")
@@ -336,4 +338,4 @@ for i in range(len(posts)):
 for i in range(len(users)):
     redis.delete(f"user:{i}")
 
-print("All indexes and data cleaned up!")
+print("All data cleaned up!")
